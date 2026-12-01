@@ -16,6 +16,8 @@ namespace MonoGame_Topic4_Time_and_sound
         Texture2D bombTexture;
         Rectangle bombRect;
 
+        Texture2D explosionTexture;
+
         Rectangle window;
 
         SoundEffect explosion;
