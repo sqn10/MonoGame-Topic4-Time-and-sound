@@ -16,6 +16,9 @@ namespace MonoGame_Topic4_Time_and_sound
         Texture2D bombTexture;
         Rectangle bombRect;
 
+        Texture2D pliersTexture;
+        Rectangle pliersRect;
+
         Texture2D explosionTexture;
 
         Rectangle window;
@@ -27,6 +30,9 @@ namespace MonoGame_Topic4_Time_and_sound
         bool exploded;
 
         Rectangle resetRect;
+
+        Rectangle redWireRect;
+        Rectangle greenWireRect;
 
         MouseState mouseState;
 
@@ -46,10 +52,15 @@ namespace MonoGame_Topic4_Time_and_sound
             _graphics.PreferredBackBufferHeight = window.Height;
             _graphics.ApplyChanges();
 
-            this.Window.Title = "SQN";  
+            // this.Window.Title = "SQN";  
 
             bombRect = new Rectangle(50, 50, 700, 400);
             resetRect = new Rectangle(253, 132, 10, 17);
+
+            greenWireRect = new Rectangle(500, 160, 100, 50);
+            redWireRect = new Rectangle(725, 200, 20, 50);
+
+            pliersRect = new Rectangle(0, 0, 188, 164);
 
             seconds = 0;
 
@@ -68,25 +79,41 @@ namespace MonoGame_Topic4_Time_and_sound
             bombFont = Content.Load<SpriteFont>("BombFont");
             explosion = Content.Load<SoundEffect>("explosion");
             explosionInstance = explosion.CreateInstance();
+            explosionTexture = Content.Load<Texture2D>("explosionp");
+            pliersTexture = Content.Load<Texture2D>("pliers");
         }
 
         protected override void Update(GameTime gameTime)
         {
             mouseState = Mouse.GetState();
-            // this.Window.Title = mouseState.Position.ToString();
+            this.Window.Title = mouseState.Position.ToString();
+
+            pliersRect.Location = mouseState.Position;
 
             if (mouseState.LeftButton == ButtonState.Pressed && resetRect.Contains(mouseState.Position))
             {
                 seconds = 0;
             }
 
+            if (mouseState.LeftButton == ButtonState.Pressed && greenWireRect.Contains(mouseState.Position))
+            {
+                explosionInstance.Play();
+                exploded = true;
+            }
+
+            if (mouseState.LeftButton == ButtonState.Pressed && redWireRect.Contains(mouseState.Position))
+            {
+                seconds = 0;
+            }
+
             seconds += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (seconds >= 5 && !exploded)
+            if (seconds >= 10 && !exploded)
             {
                 seconds = 0;
                 explosionInstance.Play();
                 exploded = true;
             }
+
             if (explosionInstance.State == SoundState.Stopped && exploded)
             {
                 Exit();
@@ -110,6 +137,13 @@ namespace MonoGame_Topic4_Time_and_sound
 
             _spriteBatch.Draw(bombTexture, bombRect, Color.White);
             _spriteBatch.DrawString(bombFont, seconds.ToString("0:00"), new Vector2(270, 200), Color.Black);
+
+            if (exploded == true)
+            {
+                _spriteBatch.Draw(explosionTexture, window, Color.White);
+            }
+
+            _spriteBatch.Draw(pliersTexture, pliersRect, Color.White);
 
             _spriteBatch.End();
 
