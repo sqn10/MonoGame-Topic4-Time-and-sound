@@ -26,8 +26,11 @@ namespace MonoGame_Topic4_Time_and_sound
         SoundEffect explosion;
         SoundEffectInstance explosionInstance;
 
+        SoundEffect cheer;
+
         float seconds;
         bool exploded;
+        bool defused;
 
         Rectangle resetRect;
 
@@ -52,7 +55,7 @@ namespace MonoGame_Topic4_Time_and_sound
             _graphics.PreferredBackBufferHeight = window.Height;
             _graphics.ApplyChanges();
 
-            // this.Window.Title = "SQN";  
+            this.Window.Title = "BOMBS AWAY!";  
 
             bombRect = new Rectangle(50, 50, 700, 400);
             resetRect = new Rectangle(253, 132, 10, 17);
@@ -65,6 +68,7 @@ namespace MonoGame_Topic4_Time_and_sound
             seconds = 0;
 
             exploded = false;
+            defused = false;
 
             base.Initialize();
         }
@@ -81,12 +85,13 @@ namespace MonoGame_Topic4_Time_and_sound
             explosionInstance = explosion.CreateInstance();
             explosionTexture = Content.Load<Texture2D>("explosionp");
             pliersTexture = Content.Load<Texture2D>("pliers");
+            cheer = Content.Load<SoundEffect>("cheer");
         }
 
         protected override void Update(GameTime gameTime)
         {
             mouseState = Mouse.GetState();
-            this.Window.Title = mouseState.Position.ToString();
+            // this.Window.Title = mouseState.Position.ToString();
 
             pliersRect.Location = mouseState.Position;
 
@@ -95,28 +100,33 @@ namespace MonoGame_Topic4_Time_and_sound
                 seconds = 0;
             }
 
-            if (mouseState.LeftButton == ButtonState.Pressed && greenWireRect.Contains(mouseState.Position))
+            if (!defused && !exploded)
             {
-                explosionInstance.Play();
-                exploded = true;
-            }
+                if (mouseState.LeftButton == ButtonState.Pressed && greenWireRect.Contains(mouseState.Position))
+                {
+                    explosionInstance.Play();
+                    exploded = true;
+                }
 
-            if (mouseState.LeftButton == ButtonState.Pressed && redWireRect.Contains(mouseState.Position))
-            {
-                seconds = 0;
-            }
+                if (mouseState.LeftButton == ButtonState.Pressed && redWireRect.Contains(mouseState.Position))
+                {
+                    seconds = 0;
+                    cheer.Play();
+                    defused = true;
+                }
 
-            seconds += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (seconds >= 10 && !exploded)
-            {
-                seconds = 0;
-                explosionInstance.Play();
-                exploded = true;
-            }
+                seconds += (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (seconds >= 10 && !exploded)
+                {
+                    seconds = 0;
+                    explosionInstance.Play();
+                    exploded = true;
+                }
 
-            if (explosionInstance.State == SoundState.Stopped && exploded)
-            {
-                Exit();
+                if (explosionInstance.State == SoundState.Stopped && exploded)
+                {
+                    Exit();
+                } 
             }
 
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
